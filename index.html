@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Gençlik Aynası</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{min-height:100vh;min-height:100dvh;display:grid;place-items:center;background:radial-gradient(circle at top,#17245a,#0b1120 70%);color:#f1f5f9;font:16px/1.4 system-ui,sans-serif}
+.phone{--h:#38bdf8;width:min(100vw,430px);height:100vh;height:min(100dvh,765px);overflow-y:auto;padding:12px 14px 18px;border:2px solid #334155;border-radius:28px;background:radial-gradient(circle at 50% 12%,color-mix(in srgb,var(--h) 24%,transparent),transparent 55%),linear-gradient(#111a3a,#0f172a)}
+small{color:#94a3b8}h2{font-size:1.15rem;margin:10px 0 4px}.c{text-align:center}
+.media{position:relative;margin-top:8px;border-radius:18px;background:#070b18;overflow:hidden;min-height:250px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px;text-align:center}
+button{font:inherit;color:inherit;cursor:pointer}button:focus-visible{outline:3px solid #fff}button:disabled{cursor:default}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin-top:8px;padding:10px 12px;text-align:left;font-weight:700;border-radius:16px;border:1.5px solid rgba(148,163,184,.25);background:rgba(30,41,59,.72);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);transition:transform .15s,border-color .2s,box-shadow .3s}
+.opt:not(:disabled):hover{transform:translateY(-2px);border-color:#cbd5e1}.opt:not(:disabled):active{transform:scale(.97)}
+.opt b{flex:none;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:#334155}.opt span{flex:1}.opt i{font-style:normal;font-size:1.3rem}
+.p25{--k:#ef4444}.p65{--k:#f59e0b}.p100{--k:#10b981}
+.opt.p25,.opt.p65,.opt.p100,.fb{border-color:var(--k);background:color-mix(in srgb,var(--k) 22%,#0f172a);box-shadow:0 0 18px color-mix(in srgb,var(--k) 60%,transparent)}
+.fb{border:1.5px solid var(--k);border-radius:14px;padding:10px 12px;margin-top:10px}
+.nav{display:flex;gap:8px;margin-top:10px}.btn{flex:1;min-height:46px;border-radius:13px;border:1px solid #475569;background:#1e293b;padding:8px}.btn.go{background:#10b981;border-color:#10b981;color:#052e1f;font-weight:700}.btn:disabled{opacity:.4}
+.bar{display:flex;gap:5px;margin-top:6px}.bar i{flex:1;height:5px;border-radius:5px;background:#334155}.bar i.on{background:var(--h)}
+/* arama */
+.call{--s:#10b981}.call.red{--s:#ef4444}.who{font-size:2.3rem;font-weight:800}
+.sig{display:flex;align-items:center;gap:8px}.core{width:70px;height:70px;border-radius:50%;background:var(--s);display:grid;place-items:center;font-size:1.8rem;box-shadow:0 0 28px var(--s)}
+.arc{width:14px;height:62px;border:4px solid transparent;border-right-color:var(--s);border-radius:50%;animation:speakPulse 1.1s infinite}.arc.l{transform:scaleX(-1)}
+@keyframes speakPulse{50%{opacity:.2}}
+.over{position:absolute;inset:0;width:100%;border:0;background:#070b18ee;font-weight:700;font-size:1.1rem}
+video{height:min(44vh,340px);aspect-ratio:9/16;max-width:100%;object-fit:cover;border-radius:12px}
+.scan{position:absolute;left:0;right:0;height:2px;background:#10b981;box-shadow:0 0 14px #10b981;animation:scan 2.6s linear infinite;pointer-events:none}
+@keyframes scan{from{top:0}to{top:100%}}
+.post{width:100%;background:#1e293b;border-radius:14px;padding:12px;text-align:left}.red-t{color:#fca5a5;font-weight:800;font-size:1.15rem}
+.field{width:100%;padding:7px 10px;border:1px dashed #64748b;border-radius:9px;color:#94a3b8;text-align:left;font-size:.9rem}
+.bub{background:#334155;border-radius:16px;padding:6px 12px;font-size:.9rem;animation:up .5s both}.bub:nth-of-type(odd){align-self:flex-start}.bub:nth-of-type(even){align-self:flex-end}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+.tag{border:2px solid #f59e0b;color:#fcd34d;border-radius:99px;padding:6px 16px;font-weight:800}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#stage{position:fixed;inset:0;z-index:0;background:#000}#stage video,#stage img{width:100%;height:100%;max-width:none;aspect-ratio:auto;object-fit:contain;border-radius:0}
+.phone{position:relative;z-index:1}[hidden]{display:none!important}
+.phone.over{height:100vh;height:100dvh;background:none;border-color:transparent;display:flex;flex-direction:column}
+.over>:first-child{margin-top:auto}.over>*{flex-shrink:0}.over h2{text-shadow:0 2px 6px #000,0 0 3px #000}
+.over .btn:not(.go){background:rgba(15,23,42,.78)}.over .btn:disabled{opacity:.7}
+.orta{min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:16px;text-align:center}.orta .btn{flex:none;font-size:1.2rem;min-height:58px}
+</style></head>
+<body>
+<main class="phone" id="app"></main>
+<div id="stage" hidden></div>
+<script>
+// Medya önce ./medya/ klasöründe, bulunamazsa index.html'in yanında aranır.
+const $ = id => document.getElementById(id);
+const M = [
+ {ad:'Sesin Tuzağı', h:'#10b981', s:'Bu aramada sen olsan ne yapardın?',
+  o:['Hemen yaparım.','Biraz dinlerim.','Kapatır, geri ararım.'],
+  f:['Tanıdık ses taklit edilebilir. Acele etme.','Dinlemek doğrulamak değildir. Kayıtlı numaradan ara.','Doğru adım. Ulaşamazsan güvendiğin bir yetişkine söyle.']},
+ {ad:'Görüntünün Tuzağı', h:'#38bdf8', s:'Bu videoda sen olsan ne yapardın?',
+  o:['Gruba atarım.','Tekrar izlerim.','Resmî siteden bakarım.'],
+  f:['Doğrulanmamış video senden yayılabilir.','Gözle bakmak yetmeyebilir; sahte video kusursuz görünebilir.','Bilgiyi asıl kaynağından kontrol ettin.']},
+ {ad:'Haberin Tuzağı', h:'#f59e0b', s:'Bu haberde sen olsan ne yapardın?',
+  o:['Hemen yayarım.','Yorumlara bakarım.','Kaynağı kontrol ederim.'],
+  f:['Paylaşım sayısı doğruluk göstermez.','Yorumlar da yanlış olabilir. Kaynağı bul.','Kaynak, tarih ve resmî açıklama en sağlam yoldur.']},
+ {ad:'Hediyenin Tuzağı', h:'#ef4444', s:'Bu teklifte sen olsan ne yapardın?',
+  o:['Hemen yazarım.','Sadece adımı yazarım.','Sayfayı kapatırım.'],
+  f:['Şifre ve kart bilgisi çalınabilir. Girdiysen hemen bir yetişkine söyle.','Adın da kişisel bilgidir. Güvenmediğin forma yazma.','Bilgilerini korudun.']},
+ {ad:'Değerler Tuzağı', h:'#a78bfa', s:'Bu paylaşımda sen olsan ne yapardın?',
+  o:['Ben de paylaşırım.','Sessizce geçerim.','Paylaşmam, saygıyı korurum.'],
+  f:['Alayı yaymak birini incitir.','Katılmaman iyi. Şikâyet edebilir ya da arkadaşına destek olabilirsin.','Saygıyı etkileşimden önde tuttun.']}];
+
+// Dosya adları buradan değiştirilir. sure: GIF'in ekranda kalacağı ya da eksik dosyada beklenecek saniye.
+const MEDIA_CONFIG=[
+ {dosyalar:['./medya/sestuzagi.gif'],ses:'./medya/sestuzagi.mp3',sure:6},
+ {dosyalar:['./medya/goruntu-tuzagi.mp4']},
+ {dosyalar:['./medya/haber-tuzagi.mp4']},
+ {dosyalar:['./medya/hediye-tuzagi.mp4']},
+ {dosyalar:['./medya/degerler-tuzagi.mp4']}];
+const app = $('app'), stage = $('stage');
+let i = 0, secim = [], bitir = null;
+const PUAN = [25, 65, 100], IKON = ['⚠', '⏳', '✓'];
+function sahneyiKapat() { stage.hidden = true; stage.innerHTML = ''; }
+function ekran(html, katman) { app.hidden = false; app.className = katman ? 'phone over' : 'phone'; if (!katman) sahneyiKapat(); app.innerHTML = html; app.scrollTop = 0; }
+function acilis() { ekran('<div class="orta"><h1>GENÇLİK AYNASI</h1><p>Gerçek mi, Manipülasyon mu?</p><p><small>Eğitim amaçlı kurgusal simülasyon</small></p><button class="btn go" onclick="yeniden()">BAŞLAT</button></div>'); }
+/* Medyayı tam ekran oynatır. Her çağrı bir düğme tıklamasından gelir; tarayıcı bu sayede sese izin verir. */
+function oynat(){
+ const m=MEDIA_CONFIG[i],zaman=[];let n=0,ses=null,el=null,bitti=false;
+ app.innerHTML='';app.hidden=true;stage.innerHTML='';stage.hidden=false;stage.onclick=null;
+ const sonra=(sn,is)=>zaman.push(setTimeout(is,sn*1000));
+ bitir=()=>{if(bitti)return;bitti=true;zaman.forEach(clearTimeout);clearInterval(nobet);if(ses)ses.pause();stage.onclick=null;soru()};
+ // Dosya takılır ya da oynatma başlamazsa uygulama kilitlenmesin: 8 sn ilerleme yoksa soruya geç.
+ let son=-1,durgun=0;
+ const nobet=setInterval(()=>{const o=ses||(el&&el.tagName==='VIDEO'?el:null);if(!o||document.hidden)return;
+  durgun=o.currentTime===son?durgun+1:0;son=o.currentTime;if(durgun>=8)bitir()},1000);
+ // Engellenen oynatma için görünmez yedek: ekrana dokununca başlar.
+ stage.onclick=()=>{[ses,el].forEach(o=>{if(o&&o.play&&o.paused&&!o.ended)o.play().catch(()=>{})})};
+ if(m.ses){ses=new Audio(m.ses);ses.onended=bitir;
+  ses.onerror=()=>{console.warn('Medya bulunamadı: '+m.ses);ses=null;sonra(m.sure||5,bitir)};
+  ses.play().catch(()=>{})}
+ (function dene(){
+  const yol=m.dosyalar[n];
+  if(!yol){console.warn('Medya bulunamadı: '+m.dosyalar[0]);if(!ses)sonra(1.5,bitir);return}
+  const video=yol.endsWith('.mp4');
+  el=document.createElement(video?'video':'img');
+  el.onerror=()=>{n++;el.remove();dene()};
+  if(video){el.playsInline=true;el.preload='auto';if(!m.ses)el.onended=bitir;else el.muted=el.loop=true}
+  else{el.alt=M[i].ad;el.onload=()=>{if(!m.ses)sonra(m.sure||5,bitir)}}
+  el.src=yol;stage.appendChild(el);
+  if(video)el.play().catch(()=>{});
+ })();
+}
+
+function soru() {
+  const m = M[i];
+  app.style.setProperty('--h', m.h);
+  ekran('<h2>' + m.s + '</h2>' + m.o.map((t, k) => '<button class="opt" onclick="sec(' + k + ')"><b>' + 'ABC'[k] + '</b><span>' + t + '</span><i>›</i></button>').join('') +
+    '<div id="fb" aria-live="polite"></div><div class="nav"><button class="btn" id="degis" onclick="degistir()" disabled>Seçimimi Değiştir</button><button class="btn go" id="ileri" onclick="ileri()" disabled>Sonraki</button></div><div class="nav"><button class="btn" onclick="oynat()">↻ Tekrar İzle</button></div>', true);
+  if (secim[i] !== undefined) sec(secim[i]);
+}
+function sec(k) {
+  secim[i] = k;
+  document.querySelectorAll('.opt').forEach((b, n) => { b.disabled = true; if (n === k) { b.classList.add('p' + PUAN[k]); b.querySelector('i').textContent = IKON[k]; } });
+  $('fb').innerHTML = '<div class="fb p' + PUAN[k] + '"><b>' + PUAN[k] + ' puan</b><br>' + M[i].f[k] + '</div>';
+  $('degis').disabled = $('ileri').disabled = false;
+  $('ileri').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+function degistir() {
+  delete secim[i]; $('fb').innerHTML = '';
+  document.querySelectorAll('.opt').forEach(b => { b.disabled = false; b.className = 'opt'; b.querySelector('i').textContent = '›'; });
+  $('degis').disabled = $('ileri').disabled = true;
+}
+function ileri() { if (++i < M.length) oynat(); else rapor(); }
+function rapor() {
+  const toplam = secim.reduce((t, k) => t + PUAN[k], 0), yuzde = Math.round(toplam / 5);
+  const seviye = yuzde >= 85 ? 'Bilinçli Dijital Vatandaş' : yuzde >= 60 ? 'Dikkatli Kullanıcı' : 'Geliştirilmeli';
+  ekran('<h2 class="c">Farkındalık Raporu</h2><h2 class="c">' + toplam + ' / 500 · %' + yuzde + '</h2><p class="c"><span class="tag">' + seviye + '</span></p>' +
+    M.map((m, n) => '<div class="fb p' + PUAN[secim[n]] + '"><b>' + m.ad + ': ' + PUAN[secim[n]] + '</b><br>' + m.o[secim[n]] + '</div>').join('') +
+    '<div class="nav"><button class="btn go" onclick="yeniden()">Simülasyonu Yeniden Başlat</button></div>');
+}
+function yeniden() { i = 0; secim = []; oynat(); }
+acilis();
+</script>
+</body></html>
